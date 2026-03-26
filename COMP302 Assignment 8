@@ -1,0 +1,170 @@
+# COMP 302 - Homework 8 - Winter 2024
+
+Name: <yantian yin>
+ID: <261143026>
+
+In the below file, fill in your proofs between the PROOF and QED markers, according to the format
+seen in class.
+
+## Mapping and Reversing (50%)
+
+LEMMA 1.1 (Map distributes over append.)
+    For any function f : 'a -> 'b and any lists l1, l2 : 'a list, we have
+        map f (xs @ ys) = map f xs @ map f ys
+
+PROOF.
+By induction on l1
+
+CASE l1 = []
+    WTS: map f ([] @ ys) = map f [] @ map f ys
+    LHS = map f ys       -- by def of @
+    RHS = [] @ map f ys  -- by def of map
+        = map f ys       -- by def of @
+
+CASE l1 = x::xs
+    WTS: map f ((x::xs) @ ys) = map f (x::xs) @ map f ys
+    IH: map f (xs @ ys) = map f xs @ map f ys
+
+    LHS = map f ((x::xs) @ ys)
+        = map f ((x::xs @ ys))   --by lemma
+        = f x :: map f (xs @ ys) --by def of map
+        
+    RHS = map f (x::xs) @ map f ys
+        = f x :: map f xs @ map f ys  --by def of map
+        = f x :: map f (xs @ ys) --by IH
+        
+QED.
+
+LEMMA 1.2 (Generalization of Theorem 1.)
+
+    PROOF.
+    Claim: FORALL acc, map_rev_tr f l acc = map f (rev l) @ acc
+
+    CASE l = []
+    WTS: map_rev_tr f [] acc = map f (rev []) @ acc
+    
+    LHS = map_rev_tr f [] acc
+        = acc           -- by def
+    RHS = map f (rev []) @ acc
+        = map f [] @ acc      -- by def
+        = [] @ acc      -- by def
+        = acc           -- by def of @
+
+
+    CASE l = x :: xs
+    WTS: map_rev_tr f (x :: xs) acc = map f (rev (x :: xs)) @ acc
+    IH: map_rev_tr f xs acc = map f (rev xs) @ acc
+
+    LHS = map_rev_tr f (x :: xs) acc
+        = map_rev_tr f xs (f x :: acc)      -- by def
+        = map f (rev xs) @ (f x :: acc)     -- by IH, acc := (f x :: acc)
+
+    RHS = map f (rev (x :: xs)) @ acc
+        = map f (rev xs @ [x]) @ acc     --by def
+        = (map f (rev xs)) @ (map f [x]) @ acc   --by lemma
+        = (map f (rev xs)) @ (map f [x]::[]) @ acc  --by common sense
+        = (map f (rev xs)) @ (f x) @ acc        -- by def
+        = map f (rev xs) @ (f x :: acc)       --by def
+        = LHS
+
+QED.
+
+THEOREM 1 (map_rev_tr is equivalent to map + reverse.)
+    For any function f : 'a -> 'b and any list l : 'a list, we have
+        map_rev_tr f l [] = map f (rev l)
+
+PROOF.
+    We have : FORALL acc, map_rev_tr f l acc = map f (rev l) @ acc
+    Special case --- acc:= []
+
+    WTS: map_rev_tr f l [] = map f (rev l)
+    
+    What we have: map_rev_tr f l [] = map f (rev l) @ []
+
+    LHS = map_rev_tr f l []
+        = map f (rev l) @ []        --by lemma
+        = map f (rev l)             --by lemma of @
+        = RHS
+
+QED.
+
+## Tree sums (20%)
+
+THEOREM 2. (tree_sum and tree_sum' are equivalent)
+    For all t : int tree, we have
+        tree_sum t = tree_sum' t
+
+PROOF.
+
+CASE t = EMPTY
+        WTS: tree_sum EMPTY = tree_sum' EMPTY
+        
+        LHS = tree_sum EMPTY
+            = 0             -- by def
+        
+        RHS = tree_sum' EMPTY
+            = 0             -- by def
+
+CASE t = Node (l,x,r)
+        WTS: tree_sum Node (l,x,r) = tree_sum' Node (l,x,r)
+        IH: tree_sum l = tree_sum' l
+            tree_sum r = tree_sum' r
+        
+        LHS = tree_sum Node (l,x,r)
+            = x + (tree_sum l + tree_sum r)     -- by def
+            = x + (tree_sum' l + tree_sum' r)   -- by IH
+            = x + (tree_sum' r + tree_sum' l)   -- by common sense
+            = tree_sum' Node (l,x,r)            -- by def backward
+            = RHS
+
+QED.
+
+## Tree traversal (30%)
+
+LEMMA 3. (Generalization of theorem 3.)
+    For all t : 'a tree and acc : 'a list, we have
+        traverse t @ acc = traverse' t acc
+
+PROOF.
+CASE t = EMPTY
+    WTS: traverse EMPTY @ acc = traverse' EMPTY acc
+
+    LHS = traverse EMPTY @ acc
+        = [] @ acc      -- by def
+        = acc           -- by def of @
+
+    RHS = traverse' EMPTY acc
+        = acc           -- by def
+
+CASE t = Node (l,x,r)
+    WTS: traverse Node (l,x,r) @ acc = traverse' Node (l,x,r) acc
+    IH: traverse l @ acc = traverse' l acc
+        traverse r @ acc = traverse' r acc
+
+    LHS = traverse Node (l,x,r) @ acc
+        = x :: traverse l @ traverse r @ acc      -- by def
+
+    RHS = traverse' Node (l,x,r) acc
+        = x :: traverse' l ( traverse' r acc )    -- by def
+        = x :: traverse' l ( traverse r @ acc )   -- by IH
+        = x :: traverse l @ (traverse r @ acc)    -- by IH, acc := traverse r @ acc
+        = x :: traverse l @ traverse r @ acc      -- by lemma of @
+        = LHS
+
+QED.
+
+THEOREM 3. (Traverse and traverse' are equivalent.)
+    For all t : 'a tree, we have
+        traverse t = traverse' t []
+
+PROOF.
+        We have proved: traverse t @ acc = traverse' t acc
+        Special case --- acc := []
+        
+        WTS: traverse t @ [] = traverse' t []
+
+        LHS = traverse t @ []
+            = traverse' t []           -- by lemma
+            = RHS
+
+QED.
